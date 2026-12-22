@@ -60,6 +60,15 @@ jobs:
       - name: Benchmark 10k files
         shell: bash
         run: ./eng/bench.sh 10000
+      - name: Contributor scripts for PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./eng/setup.ps1
+          ./eng/build.ps1
+          ./eng/arxcleaner.ps1 demo --scenario developer --goal 20GiB
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: arxcleaner-${{ matrix.rid }}

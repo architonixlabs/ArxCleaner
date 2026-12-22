@@ -190,7 +190,7 @@ public static class CoreProtections
         // Disk images
         ".vhd", ".vhdx", ".vmdk", ".vdi", ".qcow2", ".iso",
         // Model weights and checkpoints
-        ".gguf", ".ggml", ".safetensors", ".ckpt", ".pt", ".pth", ".onnx", ".h5",
+        ".gguf", ".ggml", ".safetensors", ".ckpt", ".pt", ".pth", ".onnx", ".h5", ".tflite", ".mlmodel",
         // Personal documents and mail
         ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".pst", ".ost", ".psd", ".raw", ".heic",
     };
@@ -203,6 +203,8 @@ public static class CoreProtections
     public static bool IsProtectedFile(string name) =>
         Extensions.Contains(Path.GetExtension(name)) ||
         name.StartsWith(".env", StringComparison.OrdinalIgnoreCase) ||
+        // Older PyTorch downloads use the generic .bin extension.
+        name.StartsWith("pytorch_model", StringComparison.OrdinalIgnoreCase) ||
         name.StartsWith("id_rsa", StringComparison.OrdinalIgnoreCase) ||
         name.StartsWith("id_ed25519", StringComparison.OrdinalIgnoreCase);
 

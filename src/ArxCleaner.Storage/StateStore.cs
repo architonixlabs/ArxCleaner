@@ -74,7 +74,13 @@ public sealed class StateStore : IDisposable
             }
 
             _connectionString = new SqliteConnectionStringBuilder { DataSource = file, ForeignKeys = true, DefaultTimeout = 15 }.ToString();
-            Guard(() => { Migrate(); return 0; });
+            try { Guard(() => { Migrate(); return 0; }); }
+            catch
+            {
+                // Release the file, so the user can move a damaged one out of the way.
+                Dispose();
+                throw;
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -110,10 +116,18 @@ public sealed class StateStore : IDisposable
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection(_connectionString);
-        connection.Open();
-        // WAL lets the window read while a scan writes. secure_delete clears paths from freed pages.
-        Execute(connection, "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA secure_delete=ON;");
-        return connection;
+        try
+        {
+            connection.Open();
+            // WAL lets the window read while a scan writes. secure_delete clears paths from freed pages.
+            Execute(connection, "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA secure_delete=ON;");
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     private void Migrate()
@@ -140,7 +154,7 @@ public sealed class StateStore : IDisposable
             {
                 5 or 6 => "ArxCleaner's data is in use by another window or command. Try again in a moment.",
                 8 or 14 => "ArxCleaner's data folder cannot be written to.",
-                11 or 26 => "ArxCleaner's history file is damaged. Clear history to start again.",
+                11 or 26 => "ArxCleaner's data file is damaged. Close ArxCleaner, rename state.db in its data folder, and start again. Pins are kept in that file, so they will need to be set again.",
                 13 => "There is not enough disk space to save this scan. Set ARXCLEANER_STATE to a folder on another drive and try again.",
                 _ => $"ArxCleaner's data could not be read or written (code {e.SqliteErrorCode}).",
             }, e);
@@ -278,7 +292,7 @@ public sealed class StateStore : IDisposable
     private static T Deserialize<T>(string json)
     {
         try { return JsonSerializer.Deserialize<T>(json, Json) ?? throw new StorageException("A stored record is empty."); }
-        catch (JsonException e) { throw new StorageException("A stored record cannot be read by this version. Clear history to start again.", e); }
+        catch (JsonException e) { throw new StorageException("A stored record cannot be read by this version. Run “arxcleaner history clear” to start again.", e); }
     }
 
     private static SqliteCommand Command(SqliteConnection connection, string sql, (string Name, object Value)[] parameters)

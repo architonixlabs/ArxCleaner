@@ -57,6 +57,7 @@ public class ScannerTests
     [InlineData(".env.local")]
     [InlineData("vendor/.git/HEAD")]
     [InlineData("weights.safetensors")]
+    [InlineData("pytorch_model-00001.bin")]
     [InlineData("Handwritten.cs")]
     public void Protected_contents_protect_the_whole_folder(string inside)
     {

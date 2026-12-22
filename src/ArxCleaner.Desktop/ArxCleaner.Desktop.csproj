@@ -5,7 +5,6 @@
     <AssemblyName>ArxCleaner.Desktop</AssemblyName>
     <RootNamespace>ArxCleaner.Desktop</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- UI code must resume on the UI thread, so ConfigureAwait(false) would be wrong here. -->
