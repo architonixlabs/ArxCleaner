@@ -1,0 +1,30 @@
+name: Something was proposed that should be protected
+description: The most important kind of bug
+labels:
+- safety
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Describe the files by type and leave out real names and paths.
+- type: textarea
+  id: item
+  attributes:
+    label: What was proposed, and why is it valuable?
+  validations:
+    required: true
+- type: input
+  id: rule
+  attributes:
+    label: Rule shown by “explain”
+    placeholder: dotnet.bin 1.0.0
+- type: textarea
+  id: layout
+  attributes:
+    label: A made-up folder layout that shows it
+    placeholder: 'App/App.csproj
+
+      App/bin/Release/App.dll
+
+      App/bin/...'
+  validations:
+    required: true

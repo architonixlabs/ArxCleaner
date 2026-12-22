@@ -1,0 +1,36 @@
+name: Suggest a rule
+description: Recognise another kind of cache or build output
+labels:
+- rule
+body:
+- type: input
+  id: app
+  attributes:
+    label: Application and version
+  validations:
+    required: true
+- type: input
+  id: source
+  attributes:
+    label: Official documentation link
+    description: Other cleaners are not a source
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: What proves the application created this folder?
+  validations:
+    required: true
+- type: textarea
+  id: recovery
+  attributes:
+    label: How does it come back, and does that need the internet?
+  validations:
+    required: true
+- type: textarea
+  id: counterexample
+  attributes:
+    label: A similar-looking folder that must stay protected
+  validations:
+    required: true
