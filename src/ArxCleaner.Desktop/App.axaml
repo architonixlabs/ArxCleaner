@@ -1,0 +1,116 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ArxCleaner.Desktop.App"
+             Name="ArxCleaner"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Ground">#EDF1F2</SolidColorBrush>
+          <SolidColorBrush x:Key="Surface">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#14303A</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#4A636D</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#C6D3D7</SolidColorBrush>
+          <SolidColorBrush x:Key="Potential">#0B6E69</SolidColorBrush>
+          <SolidColorBrush x:Key="OnPotential">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Gap">#8A5200</SolidColorBrush>
+          <SolidColorBrush x:Key="Kept">#4B4F8C</SolidColorBrush>
+          <SolidColorBrush x:Key="Failure">#A3262A</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Ground">#0F1E24</SolidColorBrush>
+          <SolidColorBrush x:Key="Surface">#172A32</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#E6EFF1</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#A3B8BF</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#33505B</SolidColorBrush>
+          <SolidColorBrush x:Key="Potential">#5CC9BC</SolidColorBrush>
+          <SolidColorBrush x:Key="OnPotential">#0F1E24</SolidColorBrush>
+          <SolidColorBrush x:Key="Gap">#F0B45A</SolidColorBrush>
+          <SolidColorBrush x:Key="Kept">#B4B8F2</SolidColorBrush>
+          <SolidColorBrush x:Key="Failure">#FF9C98</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0B6E69" RegionColor="#EDF1F2" />
+        <ColorPaletteResources x:Key="Dark" Accent="#3E9F95" RegionColor="#0F1E24" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Ground}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="FontFamily" Value="fonts:Inter#Inter, $Default" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LineHeight" Value="34" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="21" />
+    </Style>
+    <Style Selector="TextBlock.figure">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="18" />
+    </Style>
+    <Style Selector="Button:not(.accent)">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Muted}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False" />
+      <Setter Property="IsReadOnly" Value="True" />
+      <Setter Property="CanUserResizeColumns" Value="True" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+      <Setter Property="SelectionMode" Value="Single" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </Application.Styles>
+</Application>

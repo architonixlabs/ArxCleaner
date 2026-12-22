@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/bench/">
+    <Project Path="bench/ArxCleaner.Benchmarks/ArxCleaner.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ArxCleaner.Application/ArxCleaner.Application.csproj" />
+    <Project Path="src/ArxCleaner.Cli/ArxCleaner.Cli.csproj" />
+    <Project Path="src/ArxCleaner.Core/ArxCleaner.Core.csproj" />
+    <Project Path="src/ArxCleaner.Desktop/ArxCleaner.Desktop.csproj" />
+    <Project Path="src/ArxCleaner.FileSystem/ArxCleaner.FileSystem.csproj" />
+    <Project Path="src/ArxCleaner.Storage/ArxCleaner.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArxCleaner.Desktop.Tests/ArxCleaner.Desktop.Tests.csproj" />
+    <Project Path="tests/ArxCleaner.Tests/ArxCleaner.Tests.csproj" />
+  </Folder>
+</Solution>

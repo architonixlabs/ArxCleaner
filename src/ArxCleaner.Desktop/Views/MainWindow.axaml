@@ -1,0 +1,361 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ArxCleaner.Desktop.ViewModels"
+        xmlns:v="using:ArxCleaner.Desktop.Views"
+        xmlns:core="using:ArxCleaner.Core"
+        x:Class="ArxCleaner.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="ArxCleaner"
+        Width="1220" Height="820" MinWidth="760" MinHeight="520">
+  <Window.Resources>
+    <DataTemplate x:Key="FactTemplate" x:DataType="vm:FactRow">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,4">
+        <TextBlock Text="{Binding Label}" Classes="body" />
+        <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="figure" MaxWidth="240" TextWrapping="Wrap" TextAlignment="Right" />
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- Header -->
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20" Margin="24,16,24,12">
+      <TextBlock Text="ArxCleaner" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding ScanSummary}" Classes="muted" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasScan}">
+        <Button Content="Try the demonstration" Command="{Binding RunDemoCommand}" />
+        <Button Content="Scan another folder" Command="{Binding ChooseFolderCommand}" Classes="accent" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Messages and progress. Announced to screen readers when they change. -->
+    <StackPanel Grid.Row="1" Margin="24,0" Spacing="8">
+      <Border Classes="panel" Padding="14,10" IsVisible="{Binding HasMessage}" Margin="0,0,0,12">
+        <TextBlock Text="{Binding Message}" Classes="body" AutomationProperties.LiveSetting="Polite" />
+      </Border>
+      <Border Classes="panel" Padding="14,10" IsVisible="{Binding IsBusy}" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="8">
+          <TextBlock Text="{Binding Progress}" Classes="body" AutomationProperties.LiveSetting="Polite" />
+          <Button Grid.Column="1" Grid.RowSpan="2" Content="Cancel scan" Command="{Binding CancelScanCommand}" />
+          <ProgressBar Grid.Row="1" IsIndeterminate="{Binding IsBusy}" AutomationProperties.Name="Scan in progress" />
+        </Grid>
+      </Border>
+      <TextBlock Text="{Binding CoverageNote}" Foreground="{DynamicResource Gap}" TextWrapping="Wrap" IsVisible="{Binding HasCoverageNote}" Margin="0,0,0,12" />
+    </StackPanel>
+
+    <SplitView Grid.Row="2" DisplayMode="Inline" PanePlacement="Right" OpenPaneLength="390" IsPaneOpen="{Binding IsDrawerOpen}" PaneBackground="{DynamicResource Surface}">
+      <SplitView.Pane>
+        <Border x:Name="Drawer" BorderBrush="{DynamicResource Line}" BorderThickness="1,1,0,0" KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Item details">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,16,14,8">
+              <TextBlock Text="{Binding DrawerHeading}" Classes="heading" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+              <Button x:Name="CloseDrawerButton" Grid.Column="1" Content="Close" Command="{Binding CloseDrawerCommand}" ToolTip.Tip="Close (Esc)" />
+            </Grid>
+            <ScrollViewer Grid.Row="1" Padding="20,4,20,16">
+              <StackPanel Spacing="14">
+                <SelectableTextBlock Text="{Binding DrawerPath}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Selected.Summary}" Classes="body" />
+                <ItemsControl ItemsSource="{Binding Selected.Exclusions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="core:Exclusion">
+                      <Border BorderBrush="{DynamicResource Kept}" BorderThickness="3,0,0,0" Padding="12,2,0,2" Margin="0,5">
+                        <StackPanel Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource Kept}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Explanation}" Classes="body" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Evidence" Classes="heading" />
+                <ItemsControl ItemsSource="{Binding Selected.Finding.Evidence}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="core:Evidence">
+                      <TextBlock Text="{Binding Detail}" Classes="body" Margin="0,3" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Facts" Classes="heading" />
+                <ItemsControl ItemsSource="{Binding DrawerFacts}" ItemTemplate="{StaticResource FactTemplate}" />
+              </StackPanel>
+            </ScrollViewer>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,12">
+              <Panel>
+                <Button Content="Pin to keep this" Command="{Binding TogglePinCommand}" IsVisible="{Binding CanPin}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button Content="Remove pin" Command="{Binding TogglePinCommand}" IsVisible="{Binding IsPinnedHere}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              </Panel>
+            </Border>
+          </Grid>
+        </Border>
+      </SplitView.Pane>
+
+      <Panel>
+        <!-- First run -->
+        <ScrollViewer IsVisible="{Binding NoScan}">
+          <StackPanel MaxWidth="660" Margin="24,36" Spacing="18" HorizontalAlignment="Left">
+            <TextBlock Classes="title" Text="Say how much space you need. See the smallest set of things that could go, and why everything else stays." />
+            <TextBlock Classes="body" Text="{x:Static vm:MainViewModel.SimulationNotice}" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+              <Button Content="Try the demonstration" Classes="accent" Command="{Binding RunDemoCommand}" Padding="18,10" />
+              <Button Content="Choose a folder to scan" Command="{Binding ChooseFolderCommand}" Padding="18,10" />
+            </StackPanel>
+            <CheckBox IsChecked="{Binding IncludeDuplicates}" Content="Also find exact duplicates. This reads the contents of files in the folder you choose." />
+            <TextBlock Classes="muted" Text="The demonstration uses a made-up computer. Scanning a folder reads names, sizes and dates only, unless you ask for duplicates. Nothing is sent anywhere." />
+          </StackPanel>
+        </ScrollViewer>
+
+        <TabControl IsVisible="{Binding HasScan}" SelectedIndex="{Binding Tab}" Padding="24,12,24,16" Margin="12,0,0,0">
+          <!-- Plan -->
+          <TabItem Header="Plan">
+            <Grid ColumnDefinitions="270,*" ColumnSpacing="24">
+              <ScrollViewer>
+                <StackPanel Spacing="14" Margin="0,0,8,0">
+                  <TextBlock Text="Goal" Classes="heading" />
+                  <StackPanel Spacing="2">
+                    <RadioButton GroupName="Goal" Content="Free this much more" IsChecked="{Binding IsFreeAdditional}" />
+                    <RadioButton GroupName="Goal" Content="End with this much free" IsChecked="{Binding IsReachFree}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Label Content="Size in _GiB" Target="GoalBox" Padding="0" />
+                    <TextBox x:Name="GoalBox" Text="{Binding GoalText}" AutomationProperties.Name="Size in GiB" AutomationProperties.HelpText="{Binding GoalError}" />
+                    <TextBlock Text="{Binding GoalError}" Foreground="{DynamicResource Failure}" TextWrapping="Wrap" IsVisible="{Binding GoalError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Label Content="_Drive" Target="DriveBox" Padding="0" />
+                    <ComboBox x:Name="DriveBox" AutomationProperties.Name="Drive" ItemsSource="{Binding Volumes}" SelectedItem="{Binding SelectedVolume}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label}" />
+                  </StackPanel>
+                  <CheckBox IsChecked="{Binding Offline}" Content="I may be offline. Leave out anything that could need a download." />
+                  <TextBlock Text="Strategy" Classes="heading" Margin="0,6,0,0" />
+                  <ListBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding SelectedStrategy}" Background="Transparent" AutomationProperties.Name="Strategy">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StrategyRow">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Outcome}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </ScrollViewer>
+
+              <ScrollViewer Grid.Column="1">
+                <StackPanel Spacing="18" Margin="0,0,10,12">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding GoalSentence}" Classes="muted" />
+                    <TextBlock Text="{Binding Outcome}" Classes="title" AutomationProperties.LiveSetting="Polite" />
+                  </StackPanel>
+                  <v:GoalRuler Proposal="{Binding Proposal}" Required="{Binding Plan.RequiredBytes, FallbackValue=0}" AutomationProperties.Name="{Binding Outcome}"
+                               Fill="{DynamicResource Potential}" OnFill="{DynamicResource OnPotential}" Gap="{DynamicResource Gap}" Ink="{DynamicResource Muted}" />
+
+                  <ItemsControl ItemsSource="{Binding Proposed}" AutomationProperties.Name="Proposed items">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PlanItemRow">
+                        <Border Classes="panel" Padding="16,12" Margin="0,0,0,8">
+                          <Grid ColumnDefinitions="92,*,Auto" ColumnSpacing="14">
+                            <TextBlock Text="{Binding Size}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Potential}" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                              <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Detail}" Classes="muted" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Details" VerticalAlignment="Center" AutomationProperties.Name="{Binding DetailsLabel}"
+                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExplainCommand}" CommandParameter="{Binding Id}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <Border Classes="panel">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="What this would and would not do" Classes="heading" />
+                      <ItemsControl ItemsSource="{Binding Figures}" ItemTemplate="{StaticResource FactTemplate}" />
+                      <TextBlock Text="{x:Static vm:MainViewModel.NothingFreed}" Classes="muted" />
+                    </StackPanel>
+                  </Border>
+
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Left out, and why" Classes="heading" />
+                    <TextBlock Text="Select a row and press Enter, or double-click it, to see the evidence." Classes="muted" />
+                    <DataGrid x:Name="ExcludedGrid" ItemsSource="{Binding Excluded}" MaxHeight="380" DoubleTapped="OnItemDoubleTapped" AutomationProperties.Name="Items left out of the plan">
+                      <DataGrid.Columns>
+                        <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="96" x:DataType="vm:ExcludedRow" CanUserSort="False" />
+                        <DataGridTextColumn Header="Why" Binding="{Binding Why}" Width="230" x:DataType="vm:ExcludedRow" />
+                        <DataGridTextColumn Header="Item" Binding="{Binding Path}" Width="*" x:DataType="vm:ExcludedRow" />
+                      </DataGrid.Columns>
+                    </DataGrid>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </TabItem>
+
+          <!-- Folders -->
+          <TabItem Header="Folders">
+            <Grid ColumnDefinitions="*,280" ColumnSpacing="20" RowDefinitions="Auto,*" RowSpacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="Up one level" Command="{Binding FolderUpCommand}" ToolTip.Tip="Backspace" />
+                <TextBlock Text="{Binding FolderPath}" Classes="heading" VerticalAlignment="Center" />
+              </StackPanel>
+              <DataGrid x:Name="FolderGrid" Grid.Row="1" ItemsSource="{Binding Folders}" DoubleTapped="OnFolderDoubleTapped" AutomationProperties.Name="Folders by size. Press Enter to open one.">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Folder" Binding="{Binding Name}" Width="2*" x:DataType="vm:FolderRow" />
+                  <DataGridTextColumn Header="Size of files" Binding="{Binding Size}" Width="126" x:DataType="vm:FolderRow" CanUserSort="False" />
+                  <DataGridTemplateColumn Header="Share" Width="*" x:DataType="vm:FolderRow">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:FolderRow">
+                        <Grid ColumnDefinitions="*,44" ColumnSpacing="8" Margin="10,0">
+                          <ProgressBar Value="{Binding Share}" MinWidth="20" Height="8" VerticalAlignment="Center" Foreground="{DynamicResource Potential}" AutomationProperties.AccessibilityView="Raw" />
+                          <TextBlock Grid.Column="1" Text="{Binding ShareText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Used on drive" Binding="{Binding Allocated}" Width="138" x:DataType="vm:FolderRow" CanUserSort="False" />
+                  <DataGridTextColumn Header="Files" Binding="{Binding Files}" Width="80" x:DataType="vm:FolderRow" CanUserSort="False" />
+                  <DataGridTextColumn Header="Last change" Binding="{Binding Newest}" Width="126" x:DataType="vm:FolderRow" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock Grid.Column="1" Text="By type of file" Classes="heading" VerticalAlignment="Center" />
+              <DataGrid Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" AutomationProperties.Name="Totals by type of file">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="*" x:DataType="vm:KindRow" />
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="96" x:DataType="vm:KindRow" CanUserSort="False" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+          </TabItem>
+
+          <!-- Items -->
+          <TabItem Header="Items">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+              <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" MinWidth="200" AutomationProperties.Name="Show" />
+                <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" MinWidth="150" AutomationProperties.Name="Order" />
+                <TextBox Text="{Binding Search}" PlaceholderText="Search in names and folders" Width="280" AutomationProperties.Name="Search in names and folders" />
+              </WrapPanel>
+              <DataGrid x:Name="ItemGrid" Grid.Row="1" ItemsSource="{Binding Items}" CanUserSortColumns="False" DoubleTapped="OnItemDoubleTapped" AutomationProperties.Name="Items found. Press Enter for details.">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="100" x:DataType="vm:FindingRow" />
+                  <DataGridTextColumn Header="Looks like" Binding="{Binding Kind}" Width="180" x:DataType="vm:FindingRow" />
+                  <DataGridTextColumn Header="Last change" Binding="{Binding Changed}" Width="126" x:DataType="vm:FindingRow" />
+                  <DataGridTextColumn Header="Item" Binding="{Binding Path}" Width="*" x:DataType="vm:FindingRow" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding ItemsSummary}" Classes="muted" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                <Button Content="Load more" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMoreItems}" />
+              </StackPanel>
+            </Grid>
+          </TabItem>
+
+          <!-- Not examined -->
+          <TabItem Header="Not examined">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+              <TextBlock Classes="muted" Text="Links, other drives and cloud folders are left out on purpose. Anything marked incomplete could not be read." />
+              <DataGrid Grid.Row="1" ItemsSource="{Binding Issues}" AutomationProperties.Name="Items that were not examined">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="220" x:DataType="vm:IssueRow" />
+                  <DataGridTextColumn Header="Effect" Binding="{Binding Effect}" Width="190" x:DataType="vm:IssueRow" />
+                  <DataGridTextColumn Header="Item" Binding="{Binding Path}" Width="*" x:DataType="vm:IssueRow" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+          </TabItem>
+
+          <!-- History -->
+          <TabItem Header="History">
+            <ScrollViewer>
+              <StackPanel Spacing="18" MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,12,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Compare two scans" Classes="heading" />
+                  <WrapPanel ItemSpacing="10" LineSpacing="8">
+                    <ComboBox ItemsSource="{Binding History}" SelectedItem="{Binding CompareBefore}" PlaceholderText="Earlier scan" MinWidth="300" AutomationProperties.Name="Earlier scan" />
+                    <ComboBox ItemsSource="{Binding History}" SelectedItem="{Binding CompareAfter}" PlaceholderText="Later scan" MinWidth="300" AutomationProperties.Name="Later scan" />
+                    <Button Content="Compare" Command="{Binding CompareCommand}" />
+                  </WrapPanel>
+                  <TextBlock Text="{Binding ComparisonNote}" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+                  <ItemsControl ItemsSource="{Binding ComparisonRows}" ItemTemplate="{StaticResource FactTemplate}" MaxWidth="560" HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Saved scans" Classes="heading" />
+                  <ItemsControl ItemsSource="{Binding History}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ScanRow">
+                        <Grid ColumnDefinitions="140,*,90,Auto" ColumnSpacing="14" Margin="0,3">
+                          <TextBlock Text="{Binding When}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Scope}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Size}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                          <Button Grid.Column="3" Content="Open" AutomationProperties.Name="{Binding ., StringFormat='Open {0}'}"
+                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenScanCommand}" CommandParameter="{Binding Id}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Share a report" Classes="heading" />
+                  <TextBlock Classes="body" Text="Saves totals for the open scan, without names, paths or anything that identifies you or this computer." />
+                  <Button Content="Save report" Command="{Binding ExportReportCommand}" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Clear history" Classes="heading" />
+                  <TextBlock Classes="body" Text="Forgets every saved scan. Pins and settings are kept, and your files are not touched." />
+                  <Button Content="Clear history" Click="OnAskClear" IsVisible="{Binding !ConfirmClear}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmClear}">
+                    <Button Content="Clear all saved scans" Command="{Binding ClearHistoryCommand}" />
+                    <Button Content="Keep them" Click="OnKeepHistory" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Protection and settings -->
+          <TabItem Header="Pins and settings">
+            <ScrollViewer>
+              <StackPanel Spacing="20" MaxWidth="720" HorizontalAlignment="Left" Margin="0,0,12,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Pinned items" Classes="heading" />
+                  <TextBlock Classes="body" Text="A pin keeps a folder and everything inside it out of every plan. Open the details of any item to pin it." />
+                  <ItemsControl ItemsSource="{Binding Pins}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PinRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" Margin="0,3">
+                          <TextBlock Text="{Binding Path}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <TextBlock Grid.Column="1" Text="{Binding Note}" Classes="muted" VerticalAlignment="Center" />
+                          <Button Grid.Column="2" Content="Remove pin" AutomationProperties.Name="{Binding RemoveLabel}"
+                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemovePinCommand}" CommandParameter="{Binding .}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Next scan" Classes="heading" />
+                  <CheckBox IsChecked="{Binding IncludeDuplicates}" Content="Also find exact duplicates. This reads the contents of files in the folder you choose." />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <Label Content="Treat a project as _active for this many days after its last change" Target="DaysBox" Padding="0" />
+                  <NumericUpDown x:Name="DaysBox" AutomationProperties.Name="Days a project counts as active after its last change" Value="{Binding RecentDays}" Minimum="1" Maximum="3650" Increment="1" FormatString="0" Width="150" HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <Label Content="_Theme" Target="ThemeBox" Padding="0" />
+                  <ComboBox x:Name="ThemeBox" AutomationProperties.Name="Theme" SelectedIndex="{Binding ThemeIndex}" MinWidth="200">
+                    <ComboBoxItem Content="Same as the system" />
+                    <ComboBoxItem Content="Light" />
+                    <ComboBoxItem Content="Dark" />
+                  </ComboBox>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </Panel>
+    </SplitView>
+
+    <Border Grid.Row="3" IsVisible="{Binding HasScan}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="24,9">
+      <TextBlock Text="{x:Static vm:MainViewModel.SimulationNotice}" Classes="muted" FontSize="13" />
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../ArxCleaner.Core/ArxCleaner.Core.csproj" />
+    <ProjectReference Include="../ArxCleaner.FileSystem/ArxCleaner.FileSystem.csproj" />
+    <ProjectReference Include="../ArxCleaner.Storage/ArxCleaner.Storage.csproj" />
+  </ItemGroup>
+</Project>
