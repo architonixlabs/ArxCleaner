@@ -371,6 +371,9 @@ public sealed class Scanner(IFileSystemAdapter fileSystem, RuleSet rules, TimePr
                     MarkIncomplete(frame, new ScanIssue(e.Code, PathScope.Join(frame.Path, entry.Name)));
                     return;
                 }
+
+                // Windows can list an out-of-date time. The file itself has the right one.
+                frame.Newest = Later(frame.Newest, entry.Modified);
             }
 
             if (entry.AllocatedBytes is not { } allocated || (entry.Flags & EntryFlags.AllocationUnreliable) != 0 || !_root.Volume.SupportsEstimates)

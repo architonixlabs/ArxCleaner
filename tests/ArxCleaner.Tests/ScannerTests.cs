@@ -5,12 +5,12 @@ namespace ArxCleaner.Tests;
 
 public class ScannerTests
 {
-    private static VirtualFileSystem Project(VirtualFileSystem? disk = null, DateTimeOffset? source = null)
+    private static VirtualFileSystem Project(VirtualFileSystem? disk = null, DateTimeOffset? source = null, DateTimeOffset? output = null)
     {
         disk ??= Make.Disk();
         disk.AddFile("/w/app/app.csproj", 10, Make.Idle);
         disk.AddFile("/w/app/Program.cs", 10, source ?? Make.Idle);
-        disk.AddFile("/w/app/bin/Release/app.dll", 1000, Make.Idle);
+        disk.AddFile("/w/app/bin/Release/app.dll", 1000, output ?? Make.Idle);
         return disk;
     }
 
@@ -102,6 +102,34 @@ public class ScannerTests
         var session = new Scanner(swapping, Make.Rules, new FixedClock(Make.Now)).Scan("s", ScanSource.Local, ["/w"], new ScanOptions(), sink);
         Assert.Equal(1, session.Issues[ScanIssueCode.IdentityChanged]);
         Assert.NotEmpty(Make.Codes(Bin(sink), Make.Volume("/")));
+    }
+
+    [Fact]
+    public void Newer_time_on_the_file_itself_beats_the_folder_listing()
+    {
+        var finding = Bin(Make.Scan(new StaleListing(Project(output: Make.Now.AddDays(-1))), "/w").Sink);
+        Assert.Contains(ExclusionCode.RecentActivity, Make.Codes(finding, Make.Volume("/")));
+    }
+
+    /// <summary>Behaves like NTFS, which updates the times in a folder listing lazily and never lists link counts.</summary>
+    private sealed class StaleListing(VirtualFileSystem inner) : IFileSystemAdapter
+    {
+        public StringComparison NameComparison => inner.NameComparison;
+        public ScanRoot ResolveRoot(string path) => inner.ResolveRoot(path);
+        public FileEntry Inspect(string path, FileIdentity expected) => inner.Inspect(path, expected);
+        public DirectoryCursor OpenDirectory(string path, FileIdentity expected) => new Cursor(inner.OpenDirectory(path, expected));
+
+        private sealed class Cursor(DirectoryCursor inner) : DirectoryCursor
+        {
+            public override bool TryRead(out FileEntry entry, out ScanIssue? issue)
+            {
+                var more = inner.TryRead(out entry, out issue);
+                entry = entry with { Modified = Make.Idle, LinkCount = entry.Kind == EntryKind.File ? null : entry.LinkCount };
+                return more;
+            }
+
+            protected override void Dispose(bool disposing) => inner.Dispose();
+        }
     }
 
     /// <summary>Lists <paramref name="when"/> normally, then swaps <paramref name="target"/> before it is entered.</summary>

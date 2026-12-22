@@ -213,9 +213,16 @@ public sealed class NativeFileSystemTests : IDisposable
         _temp.File("app/bin/Release/a.dll", 5000, Make.Idle);
         _temp.File("same1.bin", new byte[20_000], Make.Idle);
         _temp.File("same2.bin", new byte[20_000], Make.Idle);
+        // NTFS updates the times in a folder listing lazily, so ask each file and folder directly.
+        static string Describe(FileSystemInfo i)
+        {
+            i.Refresh();
+            return $"{i.FullName}|{i.LastWriteTimeUtc.Ticks}|{i.CreationTimeUtc.Ticks}|{i.Attributes}|{(i is FileInfo f ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f.FullName))) : "")}";
+        }
+
         string Snapshot() => string.Join('\n', new DirectoryInfo(_temp.Path).EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
             .OrderBy(i => i.FullName, StringComparer.Ordinal)
-            .Select(i => $"{i.FullName}|{i.LastWriteTimeUtc.Ticks}|{i.CreationTimeUtc.Ticks}|{i.Attributes}|{(i is FileInfo f ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f.FullName))) : "")}"));
+            .Select(Describe));
         var before = Snapshot();
         Scan();
         Scan(new ScanOptions { DuplicateReader = (IContentReader)_fs, DuplicateMinimumBytes = 1 });
