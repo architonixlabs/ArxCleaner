@@ -1,0 +1,30 @@
+name: Performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: Number of synthetic files
+        default: "1000000"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - env:
+          FILES: ${{ inputs.files }}
+          # Only on this disposable machine: empty the file cache so the first scan is a cold one.
+          BENCH_BEFORE_COLD: echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
+        run: ./eng/bench.sh "$FILES"

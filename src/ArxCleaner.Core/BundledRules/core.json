@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "dotnet.bin",
+      "version": "1.0.0",
+      "title": ".NET build output (bin)",
+      "author": "Architonix Labs",
+      "source": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-build",
+      "kind": "projectDirectory",
+      "category": "dotNetBuildOutput",
+      "disposition": "eligible",
+      "risk": "low",
+      "recovery": "rebuildable",
+      "network": "none",
+      "projectMarkers": ["*.csproj", "*.fsproj", "*.vbproj"],
+      "relativePath": "bin",
+      "requireInside": ["Debug", "Release"],
+      "protectedExtensions": [".cs", ".fs", ".vb", ".csproj"],
+      "reason": "This folder contains .NET build output.",
+      "consequence": "Building the project again recreates it. ArxCleaner has not checked that the project still builds, or whether anything here was added by hand or committed to Git.",
+      "examples": [
+        { "description": "Output beside a project file", "files": ["App/App.csproj", "App/bin/Release/App.dll"], "candidate": "App/bin", "eligible": true },
+        { "description": "A bin folder with no project", "files": ["tools/bin/Release/tool.dll"], "candidate": "tools/bin", "eligible": false },
+        { "description": "Scripts kept in bin", "files": ["App/App.csproj", "App/bin/deploy.sh"], "candidate": "App/bin", "eligible": false },
+        { "description": "A database written next to the program", "files": ["App/App.csproj", "App/bin/Debug/App.dll", "App/bin/Debug/customers.db"], "candidate": "App/bin", "eligible": false }
+      ]
+    },
+    {
+      "id": "dotnet.obj",
+      "version": "1.0.0",
+      "title": ".NET intermediate output (obj)",
+      "author": "Architonix Labs",
+      "source": "https://learn.microsoft.com/en-us/nuget/concepts/package-installation-process",
+      "kind": "projectDirectory",
+      "category": "dotNetBuildOutput",
+      "disposition": "eligible",
+      "risk": "low",
+      "recovery": "rebuildable",
+      "network": "possible",
+      "projectMarkers": ["*.csproj", "*.fsproj", "*.vbproj"],
+      "relativePath": "obj",
+      "requireInside": ["project.assets.json", "Debug", "Release"],
+      "reason": "This folder contains .NET intermediate build files, including the package restore result.",
+      "consequence": "The next build has to restore packages again, which may need the internet if they are not in your package cache.",
+      "examples": [
+        { "description": "Restore output beside a project file", "files": ["App/App.csproj", "App/obj/project.assets.json"], "candidate": "App/obj", "eligible": true },
+        { "description": "3D models in a folder called obj", "files": ["assets/obj/chair.obj"], "candidate": "assets/obj", "eligible": false },
+        { "description": "A repository inside obj", "files": ["App/App.csproj", "App/obj/project.assets.json", "App/obj/vendor/.git/HEAD"], "candidate": "App/obj", "eligible": false }
+      ]
+    },
+    {
+      "id": "angular.cache",
+      "version": "1.0.0",
+      "title": "Angular build cache",
+      "author": "Architonix Labs",
+      "source": "https://angular.dev/cli/cache",
+      "kind": "projectDirectory",
+      "category": "angularCache",
+      "disposition": "eligible",
+      "risk": "low",
+      "recovery": "rebuildable",
+      "network": "none",
+      "projectMarkers": ["angular.json"],
+      "relativePath": ".angular/cache",
+      "requireInside": ["<version>", "babel-webpack", "angular-webpack"],
+      "reason": "This folder contains Angular's disk cache of earlier builds.",
+      "consequence": "The next build recreates it and is slower than usual. ArxCleaner does not know how much slower.",
+      "examples": [
+        { "description": "Versioned cache in a workspace", "files": ["shop/angular.json", "shop/.angular/cache/20.3.0/shop/vite/deps/chunk.js"], "candidate": "shop/.angular/cache", "eligible": true },
+        { "description": "No workspace file", "files": ["shop/.angular/cache/20.3.0/a.bin"], "candidate": "shop/.angular/cache", "eligible": false },
+        { "description": "Unrecognised contents", "files": ["shop/angular.json", "shop/.angular/cache/notes.txt"], "candidate": "shop/.angular/cache", "eligible": false }
+      ]
+    },
+    {
+      "id": "angular.node-modules",
+      "version": "1.0.0",
+      "title": "Angular workspace dependencies",
+      "author": "Architonix Labs",
+      "source": "https://docs.npmjs.com/cli/configuring-npm/folders",
+      "kind": "projectDirectory",
+      "category": "nodeDependencies",
+      "disposition": "eligible",
+      "risk": "medium",
+      "recovery": "redownloadable",
+      "network": "required",
+      "projectMarkers": ["angular.json"],
+      "relativePath": "node_modules",
+      "requireInside": [".package-lock.json", ".yarn-integrity", ".modules.yaml", "@angular"],
+      "reason": "This folder contains packages installed for an Angular workspace.",
+      "consequence": "The project will not build until they are installed again. A lockfile does not guarantee that every version can still be downloaded.",
+      "examples": [
+        { "description": "npm install result in a workspace", "files": ["shop/angular.json", "shop/node_modules/.package-lock.json", "shop/node_modules/rxjs/index.js"], "candidate": "shop/node_modules", "eligible": true },
+        { "description": "node_modules without a workspace", "files": ["other/node_modules/.package-lock.json"], "candidate": "other/node_modules", "eligible": false },
+        { "description": "A linked repository inside", "files": ["shop/angular.json", "shop/node_modules/.package-lock.json", "shop/node_modules/my-lib/.git/HEAD"], "candidate": "shop/node_modules", "eligible": false }
+      ]
+    },
+    {
+      "id": "nuget.global-packages",
+      "version": "1.0.0",
+      "title": "NuGet global packages",
+      "author": "Architonix Labs",
+      "source": "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders",
+      "kind": "knownDirectory",
+      "category": "packageCache",
+      "disposition": "protected",
+      "risk": "medium",
+      "recovery": "redownloadable",
+      "network": "required",
+      "relativePath": ".nuget/packages",
+      "reason": "This folder contains the NuGet packages shared by every .NET project on this account.",
+      "consequence": "Projects read from it directly, so losing it breaks offline builds. Use “dotnet nuget locals” if you decide to clear it yourself.",
+      "examples": [
+        { "description": "The default location", "files": ["home/.nuget/packages/xunit/3.0.0/xunit.nuspec"], "candidate": "home/.nuget/packages", "eligible": false }
+      ]
+    },
+    {
+      "id": "models.ollama",
+      "version": "1.0.0",
+      "title": "Ollama model store",
+      "author": "Architonix Labs",
+      "source": "https://docs.ollama.com/faq",
+      "kind": "knownDirectory",
+      "category": "localModel",
+      "disposition": "protected",
+      "risk": "high",
+      "recovery": "redownloadable",
+      "network": "required",
+      "relativePath": ".ollama/models",
+      "reason": "This folder is Ollama's model store.",
+      "consequence": "Models share data with each other and some may be your own. Manage them with Ollama itself.",
+      "examples": [
+        { "description": "The default location", "files": ["home/.ollama/models/blobs/sha256-0"], "candidate": "home/.ollama/models", "eligible": false }
+      ]
+    },
+    {
+      "id": "models.hugging-face",
+      "version": "1.0.0",
+      "title": "Hugging Face hub cache",
+      "author": "Architonix Labs",
+      "source": "https://huggingface.co/docs/huggingface_hub/guides/manage-cache",
+      "kind": "knownDirectory",
+      "category": "localModel",
+      "disposition": "protected",
+      "risk": "high",
+      "recovery": "redownloadable",
+      "network": "required",
+      "relativePath": "huggingface/hub",
+      "reason": "This folder is the Hugging Face download cache.",
+      "consequence": "Revisions share data, and a model may have been removed or gated since you downloaded it. Use the “hf cache” command to inspect it.",
+      "examples": [
+        { "description": "The default location", "files": ["home/.cache/huggingface/hub/models--a--b/blobs/0"], "candidate": "home/.cache/huggingface/hub", "eligible": false }
+      ]
+    },
+    {
+      "id": "models.files",
+      "version": "1.0.0",
+      "title": "Model weight files",
+      "author": "Architonix Labs",
+      "source": "https://huggingface.co/docs/safetensors/index",
+      "kind": "fileType",
+      "category": "localModel",
+      "disposition": "protected",
+      "risk": "high",
+      "recovery": "irreversible",
+      "network": "required",
+      "extensions": [".gguf", ".safetensors", ".ckpt", ".onnx", ".pth"],
+      "reason": "This looks like a file of AI model weights.",
+      "consequence": "It could be a download, or something you trained. ArxCleaner cannot tell which, so it is kept.",
+      "examples": [
+        { "description": "A weights file", "files": ["models/assistant.gguf"], "candidate": "models/assistant.gguf", "eligible": false }
+      ]
+    },
+    {
+      "id": "generic.tmp",
+      "version": "1.0.0",
+      "title": "Folder named tmp",
+      "author": "Architonix Labs",
+      "source": "https://specifications.freedesktop.org/basedir-spec/latest/",
+      "kind": "knownDirectory",
+      "category": "temporaryData",
+      "disposition": "reviewOnly",
+      "risk": "medium",
+      "recovery": "irreversible",
+      "network": "none",
+      "relativePath": "tmp",
+      "reason": "This folder is named like temporary storage.",
+      "consequence": "The name does not prove the contents are temporary. Open it and decide for yourself.",
+      "examples": [
+        { "description": "A name is not evidence", "files": ["work/tmp/thesis.txt"], "candidate": "work/tmp", "eligible": false }
+      ]
+    },
+    {
+      "id": "generic.temp",
+      "version": "1.0.0",
+      "title": "Folder named temp",
+      "author": "Architonix Labs",
+      "source": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-gettemppathw",
+      "kind": "knownDirectory",
+      "category": "temporaryData",
+      "disposition": "reviewOnly",
+      "risk": "medium",
+      "recovery": "irreversible",
+      "network": "none",
+      "relativePath": "temp",
+      "reason": "This folder is named like temporary storage.",
+      "consequence": "The name does not prove the contents are temporary. Open it and decide for yourself.",
+      "examples": [
+        { "description": "A name is not evidence", "files": ["work/temp/thesis.txt"], "candidate": "work/temp", "eligible": false }
+      ]
+    }
+  ]
+}

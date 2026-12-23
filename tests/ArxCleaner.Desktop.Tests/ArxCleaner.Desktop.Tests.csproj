@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- Test names use underscores, and tests may use private helpers freely. -->
+    <NoWarn>$(NoWarn);CA1707;CA1861;CA1812;CA1859;CA2007;CA5392;xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/ArxCleaner.Desktop/ArxCleaner.Desktop.csproj" />
+    <ProjectReference Include="../../src/ArxCleaner.Cli/ArxCleaner.Cli.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <ProjectReference Include="../ArxCleaner.Core/ArxCleaner.Core.csproj" />
+  </ItemGroup>
+</Project>

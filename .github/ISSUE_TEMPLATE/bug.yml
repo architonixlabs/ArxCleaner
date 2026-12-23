@@ -1,0 +1,41 @@
+name: Something is wrong
+description: A crash, a wrong size or a confusing result
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Please leave out file names, folder paths and user names.
+- type: textarea
+  id: what
+  attributes:
+    label: What happened, and what did you expect?
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to repeat it
+    description: The demonstration or a small made-up folder works best
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: ArxCleaner version
+    description: 'Shown by: arxcleaner --version'
+  validations:
+    required: true
+- type: input
+  id: system
+  attributes:
+    label: Operating system and file system
+    placeholder: Windows 11, NTFS
+  validations:
+    required: true
+- type: textarea
+  id: report
+  attributes:
+    label: Redacted report (optional)
+    description: 'Output of: arxcleaner report --scan <id>'
+    render: json
