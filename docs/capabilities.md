@@ -8,7 +8,7 @@ What this preview does on each kind of storage. “Not tested” means exactly t
 |---|---|---|---|
 | Windows 11 x64 | Yes | NTFS | Automated tests on Windows Server 2025 x64, NTFS. Not tested by hand on Windows 11 |
 | Linux x64 | Yes | ext2/3/4, tmpfs | Automated tests on Ubuntu 24.04 x64, ext4 |
-| macOS on Apple silicon | Yes | None, because APFS files can share data | See [STATUS](STATUS.md) for the latest automated result |
+| macOS on Apple silicon | Yes | None, because APFS files can share data | Automated tests on macOS 15 and 26, APFS |
 | Windows on ARM, Linux on ARM, Intel Mac | No | No | Not supported |
 
 ## Storage

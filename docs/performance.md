@@ -11,9 +11,9 @@ Measured, not promised. Your disk, antivirus and file mix will change these numb
 | 1,000,000 | Cold | 39.9 s | 199 MiB | 45.3 s | 1,528 MiB | 0.08 s | 0.6 s | under 5 ms |
 | 1,000,000 | Warm | 6.4 s | 203 MiB | 13.8 s | 0 | 0.06 s | 0.7 s | under 5 ms |
 
-A 10,000-file scan on this machine took about 0.3 s with a 76 MiB peak. In CI it took 0.5 s and 63 MiB on Windows Server 2025 (NTFS), and 0.2 s and 78 MiB on Ubuntu. Memory did not grow between 100,000 and 1,000,000 files, because lists are bounded and folders are written in batches. Saved history took 75 MiB for the million-file scan.
+A 10,000-file scan on this machine took about 0.3 s with a 76 MiB peak. In CI it took 0.5 s and 63 MiB on Windows Server 2025 (NTFS), 0.2 s and 78 MiB on Ubuntu, and 0.2 to 0.3 s on macOS 15 and 26 (APFS, 3 processors). The macOS memory figures, 69 and 73 MiB, are taken at the end of the scan and are not a peak. Memory did not grow between 100,000 and 1,000,000 files, because lists are bounded and folders are written in batches. Saved history took 75 MiB for the million-file scan.
 
-**Not measured:** responsiveness of the desktop window during a large scan, hard drives, network drives, and large scans on Windows or macOS. CI is set up to run the 10,000-file benchmark on all three systems. macOS has no result yet.
+**Not measured:** responsiveness of the desktop window during a large scan, hard drives, network drives, and large scans on Windows or macOS. CI runs the 10,000-file benchmark on all three systems and prints it.
 
 ## Repeat it
 
